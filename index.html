@@ -1,324 +1,348 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" id="mainHtml">
+<html lang="en" dir="ltr" id="appHtml">
 <head>
     <meta charset="UTF-8">
-    <title>JSON UI Studio</title>
-    <link rel="icon" type="image/png" href="icon.png">
-    <script src="https://cdn.jsdelivr.net/npm/interactjs/dist/interact.min.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON UI Studio 2.0 (Beta) - Visual Editor for Web & Minecraft Bedrock UI</title>
+    <meta name="description" content="Create, design, and export professional JSON UIs for Web applications and Minecraft Bedrock Edition with our extensible drag-and-drop studio.">
+    <meta name="keywords" content="JSON UI Studio, Minecraft Bedrock UI, Visual UI Builder, Web UI Designer, Minecraft Modding, JSON Generator">
+    
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        :root { --primary: #6366f1; --dark: #0f172a; --bg: #f8fafc; --panel: #ffffff; }
-        * { box-sizing: border-box; }
-        body { font-family: 'Inter', system-ui, sans-serif; display: flex; height: 100vh; margin: 0; background: var(--bg); overflow: hidden; }
-
-        /* Sidebar ثابت جهة اليمين دائماً */
-        #sidebar { 
-            width: 320px; 
-            background: var(--dark); 
-            color: white; 
-            display: flex; 
-            flex-direction: column; 
-            padding: 20px; 
-            z-index: 10;
-            order: 2; /* يضمن بقاءه في جهة اليمين حتى لو تغير اتجاه الجسم */
-            border-left: 1px solid #334155;
+        :root {
+            --bg-dark: #12161f;
+            --panel-bg: #1e2430;
+            --panel-hover: #283040;
+            --accent: #6366f1;
+            --accent-hover: #4f46e5;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --mc-green: #10b981;
+            --beta-orange: #f59e0b;
         }
 
-        /* اللوحة الوسطى (مساحة العمل) */
-        #workspace { 
-            flex-grow: 1; 
-            display: flex; 
-            flex-direction: column; 
-            align-items: center; 
-            justify-content: center; 
-            position: relative; 
-            background-image: radial-gradient(#cbd5e1 1px, transparent 1px); 
-            background-size: 20px 20px;
-            order: 1;
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
         }
 
-        /* لوحة الخصائص ثابتة جهة اليسار */
-        #prop-panel { 
-            width: 320px; 
-            background: var(--panel); 
-            border-right: 1px solid #e2e8f0; 
-            display: flex; 
-            flex-direction: column; 
-            padding: 20px; 
-            z-index: 10;
-            order: 0;
+        header {
+            height: 60px;
+            background: var(--panel-bg);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 25px;
         }
-        
-        /* تنسيق اللوجو */
-        .logo-container { text-align: center; margin-bottom: 15px; }
-        .logo-container img { max-width: 100px; height: auto; border-radius: 8px; }
 
-        #canvas { background: #fff; border: 8px solid #334155; border-radius: 20px; position: relative; box-shadow: 0 50px 100px -20px rgba(0,0,0,0.25); touch-action: none; transition: 0.3s; }
-        .portrait { width: 340px; height: 600px; }
-        .landscape { width: 600px; height: 340px; }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
 
-        .element { position: absolute; min-width: 40px; min-height: 40px; padding: 10px; display: flex; align-items: center; justify-content: center; cursor: move; outline: 1px solid transparent; }
-        .element.selected { outline: 2px solid var(--primary); z-index: 1000 !important; }
-        
-        .tool-group { margin-bottom: 20px; }
-        .label-sm { font-size: 11px; text-transform: uppercase; color: #94a3b8; margin-bottom: 8px; font-weight: 700; display: block; }
-        .btn { width: 100%; padding: 10px; margin-bottom: 8px; border-radius: 6px; border: 1px solid #334155; background: #1e293b; color: #f8fafc; cursor: pointer; text-align: inherit; font-size: 14px; display: flex; align-items: center; gap: 8px; border: none; }
-        .btn:hover { background: var(--primary); }
-        
-        #code-view { position: absolute; bottom: 20px; right: 20px; width: 250px; height: 120px; background: rgba(15, 23, 42, 0.9); color: #10b981; font-family: monospace; font-size: 10px; padding: 10px; border-radius: 8px; overflow: hidden; pointer-events: none; }
-        input[type="text"], input[type="number"] { width: 100%; background: #1e293b; border: 1px solid #334155; color: white; padding: 10px; border-radius: 5px; outline: none; }
+        .brand i { color: var(--accent); font-size: 1.4rem; }
 
-        /* تغيير اتجاه النصوص فقط عند الانجليزية */
-        body.en-mode { direction: ltr; }
-        body.en-mode #sidebar, body.en-mode #prop-panel { direction: ltr; }
+        .badge-beta {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--beta-orange);
+            border: 1px solid var(--beta-orange);
+            font-size: 0.65rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .nav-actions { display: flex; align-items: center; gap: 15px; }
+
+        .btn-lang {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .btn-lang:hover { background: var(--panel-hover); border-color: var(--accent); }
+
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .hero-banner {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .hero-banner h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #fff 30%, var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-banner p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto 25px auto;
+        }
+
+        .btn-primary-action {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);
+            transition: all 0.2s;
+        }
+
+        .btn-primary-action:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+
+        #projects-panel {
+            width: 100%;
+            background: var(--panel-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-header h2 { font-size: 1.2rem; font-weight: 600; }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .launch-card {
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: relative;
+        }
+
+        .launch-card:hover {
+            border-color: var(--accent);
+            background: var(--panel-hover);
+            transform: translateY(-3px);
+        }
+
+        .launch-card.disabled {
+            opacity: 0.75;
+            cursor: not-allowed;
+        }
+
+        .launch-card.disabled:hover {
+            border-color: var(--border);
+            background: var(--bg-dark);
+            transform: none;
+        }
+
+        .card-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+
+        .icon-web { background: rgba(99, 102, 241, 0.15); color: var(--accent); }
+        .icon-mc { background: rgba(16, 185, 129, 0.15); color: var(--mc-green); }
+        .icon-plugin { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+
+        .card-header-flex {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .badge-coming-soon {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid #ef4444;
+            font-size: 0.65rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .card-title { font-size: 1.05rem; font-weight: 600; }
+        .card-desc { font-size: 0.85rem; color: var(--text-muted); line-height: 1.4; }
+
+        html[dir="rtl"] { direction: rtl; }
+        html[dir="rtl"] .nav-actions { flex-direction: row-reverse; }
     </style>
 </head>
-<body class="">
+<body>
 
-<div id="prop-panel">
-    <h3 style="margin-top:0" id="lbl-props">الخصائص</h3>
-    <div id="editor" style="display:none">
-        <label class="label-sm" id="lbl-id">ID المكون</label>
-        <input type="text" id="e-id" oninput="updateEl()" style="background:#f1f5f9; color:#000; border:1px solid #cbd5e1">
-        <label class="label-sm" style="margin-top:15px;" id="lbl-content">المحتوى</label>
-        <input type="text" id="e-val" oninput="updateEl()" style="background:#f1f5f9; color:#000; border:1px solid #cbd5e1">
-        <label class="label-sm" style="margin-top:15px;" id="lbl-font">حجم الخط</label>
-        <input type="number" id="e-size" oninput="updateEl()" style="background:#f1f5f9; color:#000; border:1px solid #cbd5e1">
-        <div style="display:flex; gap:10px; margin-top:15px;">
-            <div style="flex:1">
-                <label class="label-sm" id="lbl-color">اللون</label>
-                <input type="color" id="e-color" oninput="updateEl()" style="height:40px; width:100%; border:none;">
+    <header>
+        <div class="brand">
+            <i class="fa-solid fa-cubes-stacked"></i>
+            <span>JSON UI Studio <small style="font-size:0.7em; color:var(--accent);">2.0</small></span>
+            <span class="badge-beta">Beta</span>
+        </div>
+        <div class="nav-actions">
+            <button class="btn-lang" onclick="toggleLanguage()" id="langBtn">
+                <i class="fa-solid fa-globe"></i>
+                <span id="langLabel">العربية</span>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero-banner">
+            <h1 id="welcomeTitle">Welcome to JSON UI Studio</h1>
+            <p id="welcomeDesc">The powerful visual editor for Web interface components and Minecraft Bedrock UI templates.</p>
+            
+            <button class="btn-primary-action" onclick="scrollToProjects()">
+                <span id="btnGoProjects">Go to the Projects panel</span>
+                <i class="fa-solid fa-arrow-down"></i>
+            </button>
+        </section>
+
+        <section id="projects-panel">
+            <div class="panel-header">
+                <h2 id="panelTitle"><i class="fa-solid fa-folder-plus" style="margin-right: 8px;"></i> Start New Project</h2>
             </div>
-            <div style="flex:1">
-                <label class="label-sm" id="lbl-bg">الخلفية</label>
-                <input type="color" id="e-bg" oninput="updateEl()" style="height:40px; width:100%; border:none;">
+
+            <div class="cards-grid">
+                <div class="launch-card" onclick="openEditor('web')">
+                    <div class="card-icon icon-web"><i class="fa-solid fa-code"></i></div>
+                    <div class="card-title" id="cardWebTitle">Standard Web UI</div>
+                    <div class="card-desc" id="cardWebDesc">Design standard responsive web components and export clean CSS/JSON structures.</div>
+                </div>
+
+                <div class="launch-card" onclick="openEditor('minecraft')">
+                    <div class="card-icon icon-mc"><i class="fa-solid fa-cube"></i></div>
+                    <div class="card-title" id="cardMcTitle">Minecraft Bedrock UI</div>
+                    <div class="card-desc" id="cardMcDesc">Create Bedrock JSON interface elements with custom anchors, offsets, and control bindings.</div>
+                </div>
+
+                <div class="launch-card disabled">
+                    <div class="card-header-flex">
+                        <div class="card-icon icon-plugin"><i class="fa-solid fa-plug"></i></div>
+                        <span class="badge-coming-soon" id="badgeSoon">Coming Soon</span>
+                    </div>
+                    <div class="card-title" id="cardPluginTitle">Plugin Marketplace</div>
+                    <div class="card-desc" id="cardPluginDesc">Explore community extensions or integrate your custom JavaScript plugins.</div>
+                </div>
             </div>
-        </div>
-        <button onclick="removeEl()" style="width:100%; margin-top:25px; padding:12px; background:#fee2e2; border:none; color:#dc2626; border-radius:6px; cursor:pointer; font-weight:bold;" id="btn-delete">حذف</button>
-    </div>
-    <div id="no-sel" style="text-align:center; color:#94a3b8; margin-top:50px;">حدد عنصراً لتعديله</div>
-</div>
+        </section>
+    </main>
 
-<div id="workspace">
-    <div id="canvas" class="portrait"></div>
-    <div id="code-view">// JSON Preview</div>
-</div>
+    <script>
+        let currentLang = 'en';
 
-<div id="sidebar">
-    <div class="logo-container">
-        <img src="logo.png" alt="Logo" onerror="this.src='https://via.placeholder.com/100?text=LOGO'">
-        <div style="font-weight: bold; margin-top: 5px; font-size: 16px;">JSON UI Studio</div>
-    </div>
-
-    <button class="btn" style="background: #475569; justify-content: center;" onclick="toggleLang()">
-        <i class="fas fa-language"></i> <span id="langBtnText">English</span>
-    </button>
-
-    <div class="tool-group">
-        <span class="label-sm" id="lbl-project">إدارة المشروع</span>
-        <input type="text" id="projName" placeholder="Project Name..." style="margin-bottom: 10px;">
-        <button class="btn" style="background:#10b981;" onclick="exportFinal()">
-            <i class="fas fa-file-export"></i> <span id="btn-export">تصدير JSON</span>
-        </button>
-    </div>
-
-    <div class="tool-group">
-        <span class="label-sm" id="lbl-ctrl">التحكم</span>
-        <button class="btn" onclick="toggleDrag()" id="dragBtn"><i class="fas fa-lock"></i> <span id="btn-drag">وضع التحريك: مقفل</span></button>
-        <div style="display: flex; gap: 5px;">
-            <button class="btn" onclick="undo()" style="flex:1; justify-content:center;"><i class="fas fa-undo"></i></button>
-            <button class="btn" onclick="redo()" style="flex:1; justify-content:center;"><i class="fas fa-redo"></i></button>
-        </div>
-    </div>
-
-    <div class="tool-group">
-        <span class="label-sm" id="lbl-comp">المكونات</span>
-        <button class="btn" onclick="add('text')"><i class="fas fa-font"></i> <span id="btn-add-label">نص (Label)</span></button>
-        <button class="btn" onclick="add('button')"><i class="fas fa-hand-pointer"></i> <span id="btn-add-btn">زر (Button)</span></button>
-        <button class="btn" onclick="document.getElementById('imgInp').click()"><i class="fas fa-image"></i> <span id="btn-add-img">صورة (Texture)</span></button>
-        <input type="file" id="imgInp" hidden onchange="handleImg(event)">
-    </div>
-
-    <div class="tool-group">
-        <span class="label-sm" id="lbl-orient">الشاشة</span>
-        <div style="display: flex; gap: 5px;">
-            <button class="btn" onclick="setOrient('portrait')" style="flex:1; justify-content:center;">Port.</button>
-            <button class="btn" onclick="setOrient('landscape')" style="flex:1; justify-content:center;">Land.</button>
-        </div>
-    </div>
-</div>
-
-<script>
-    let canMove = false, selected = null, history = [], step = -1, currentLang = 'ar';
-
-    const translations = {
-        ar: {
-            langBtn: "English", project: "إدارة المشروع", export: "تصدير JSON", 
-            ctrl: "التحكم", dragLocked: "وضع التحريك: مقفل", dragActive: "وضع التحريك: يعمل",
-            comp: "المكونات", label: "نص (Label)", btn: "زر (Button)", img: "صورة (Texture)",
-            orient: "الشاشة", props: "الخصائص", compId: "ID المكون", content: "المحتوى",
-            font: "حجم الخط", color: "اللون", bg: "الخلفية", delete: "حذف", noSel: "حدد عنصراً لتعديله"
-        },
-        en: {
-            langBtn: "العربية", project: "Project Management", export: "Export JSON", 
-            ctrl: "Controls", dragLocked: "Drag: Locked", dragActive: "Drag: Active",
-            comp: "Components", label: "Label", btn: "Button", img: "Texture",
-            orient: "Screen", props: "Properties", compId: "Component ID", content: "Content",
-            font: "Font Size", color: "Color", bg: "BG Color", delete: "Delete", noSel: "Select to edit"
-        }
-    };
-
-    function toggleLang() {
-        currentLang = currentLang === 'ar' ? 'en' : 'ar';
-        document.body.classList.toggle('en-mode', currentLang === 'en');
-        const t = translations[currentLang];
-        document.getElementById('langBtnText').innerText = t.langBtn;
-        document.getElementById('lbl-project').innerText = t.project;
-        document.getElementById('btn-export').innerText = t.export;
-        document.getElementById('lbl-ctrl').innerText = t.ctrl;
-        document.getElementById('btn-drag').innerText = canMove ? t.dragActive : t.dragLocked;
-        document.getElementById('lbl-comp').innerText = t.comp;
-        document.getElementById('btn-add-label').innerText = t.label;
-        document.getElementById('btn-add-btn').innerText = t.btn;
-        document.getElementById('btn-add-img').innerText = t.img;
-        document.getElementById('lbl-orient').innerText = t.orient;
-        document.getElementById('lbl-props').innerText = t.props;
-        document.getElementById('lbl-id').innerText = t.compId;
-        document.getElementById('lbl-content').innerText = t.content;
-        document.getElementById('lbl-font').innerText = t.font;
-        document.getElementById('lbl-color').innerText = t.color;
-        document.getElementById('lbl-bg').innerText = t.bg;
-        document.getElementById('btn-delete').innerText = t.delete;
-        document.getElementById('no-sel').innerText = t.noSel;
-    }
-
-    // --- نظام التحريك والوظائف (نفس الأكواد المستقرة) ---
-    interact('.element').draggable({
-        modifiers: [interact.modifiers.restrictRect({ restriction: '#canvas' })],
-        listeners: {
-            move(e) {
-                if(!canMove) return;
-                let t = e.target, x = (parseFloat(t.dataset.x) || 0) + e.dx, y = (parseFloat(t.dataset.y) || 0) + e.dy;
-                t.style.transform = `translate(${x}px, ${y}px)`;
-                t.dataset.x = x; t.dataset.y = y;
-                updateLiveCode();
+        const i18n = {
+            en: {
+                welcomeTitle: "Welcome to JSON UI Studio",
+                welcomeDesc: "The powerful visual editor for Web interface components and Minecraft Bedrock UI templates.",
+                btnGoProjects: "Go to the Projects panel",
+                panelTitle: "Start New Project",
+                cardWebTitle: "Standard Web UI",
+                cardWebDesc: "Design standard responsive web components and export clean CSS/JSON structures.",
+                cardMcTitle: "Minecraft Bedrock UI",
+                cardMcDesc: "Create Bedrock JSON interface elements with custom anchors, offsets, and control bindings.",
+                cardPluginTitle: "Plugin Marketplace",
+                cardPluginDesc: "Explore community extensions or integrate your custom JavaScript plugins.",
+                badgeSoon: "Coming Soon",
+                langLabel: "العربية"
             },
-            end() { record(); }
-        }
-    }).resizable({
-        edges: { left: true, right: true, bottom: true, top: true },
-        listeners: {
-            move(e) {
-                let t = e.target, x = (parseFloat(t.dataset.x) || 0) + e.deltaRect.left, y = (parseFloat(t.dataset.y) || 0) + e.deltaRect.top;
-                t.style.width = e.rect.width + 'px'; t.style.height = e.rect.height + 'px';
-                t.style.transform = `translate(${x}px, ${y}px)`;
-                t.dataset.x = x; t.dataset.y = y;
-            },
-            end() { record(); }
-        }
-    });
-
-    function toggleDrag() {
-        canMove = !canMove;
-        const btn = document.getElementById('dragBtn');
-        const t = translations[currentLang];
-        btn.innerHTML = canMove ? `<i class="fas fa-unlock"></i> <span id="btn-drag">${t.dragActive}</span>` : `<i class="fas fa-lock"></i> <span id="btn-drag">${t.dragLocked}</span>`;
-        btn.style.background = canMove ? "#10b981" : "#1e293b";
-    }
-
-    function add(type, cfg = null) {
-        const el = document.createElement('div');
-        el.className = 'element'; el.dataset.type = type;
-        el.style.backgroundColor = cfg?.styles?.bg || (type === 'text' ? 'transparent' : '#6366f1');
-        el.style.color = cfg?.styles?.color || (type === 'text' ? '#000' : '#fff');
-        el.style.fontSize = cfg?.styles?.font_size || '16px';
-        el.style.zIndex = cfg?.styles?.z_index || '1';
-        el.dataset.name = cfg?.id || type + "_" + Math.floor(Math.random()*100);
-        if(cfg) {
-            el.style.transform = `translate(${cfg.position.x}px, ${cfg.position.y}px)`;
-            el.dataset.x = cfg.position.x; el.dataset.y = cfg.position.y;
-            el.style.width = cfg.size.width; el.style.height = cfg.size.height;
-        } else {
-            el.style.width = '120px'; el.style.height = '45px';
-        }
-        if(type === 'image') {
-            el.innerHTML = `<img src="${cfg?.content || ''}" style="width:100%; height:100%; pointer-events:none; object-fit:contain;">`;
-            el.dataset.src = cfg?.content;
-        } else {
-            el.innerText = cfg?.content || (type === 'text' ? 'New Label' : 'Button');
-        }
-        el.onmousedown = (e) => { e.stopPropagation(); pick(el); };
-        document.getElementById('canvas').appendChild(el);
-        pick(el); record();
-    }
-
-    function pick(el) {
-        if(selected) selected.classList.remove('selected');
-        selected = el; selected.classList.add('selected');
-        document.getElementById('editor').style.display = 'block';
-        document.getElementById('no-sel').style.display = 'none';
-        document.getElementById('e-id').value = el.dataset.name;
-        document.getElementById('e-val').value = (el.dataset.type === 'image') ? "" : el.innerText;
-        document.getElementById('e-size').value = parseInt(el.style.fontSize);
-        updateLiveCode();
-    }
-
-    function updateEl() {
-        if(!selected) return;
-        selected.dataset.name = document.getElementById('e-id').value;
-        if(selected.dataset.type !== 'image') selected.innerText = document.getElementById('e-val').value;
-        selected.style.fontSize = document.getElementById('e-size').value + 'px';
-        selected.style.color = document.getElementById('e-color').value;
-        selected.style.backgroundColor = document.getElementById('e-bg').value;
-        updateLiveCode();
-    }
-
-    function exportFinal() {
-        const now = new Date();
-        const data = {
-            metadata: { tool: "JSON UI Studio", created_date: now.toLocaleDateString('en-GB') },
-            config: { project: document.getElementById('projName').value || "unnamed", orientation: document.getElementById('canvas').className },
-            elements: Array.from(document.querySelectorAll('.element')).map(el => ({
-                id: el.dataset.name,
-                type: el.dataset.type,
-                position: { x: el.dataset.x || 0, y: el.dataset.y || 0 },
-                size: { width: el.style.width, height: el.style.height },
-                styles: { font_size: el.style.fontSize, color: el.style.color, bg: el.style.backgroundColor },
-                content: el.dataset.type === 'image' ? el.dataset.src : el.innerText
-            }))
+            ar: {
+                welcomeTitle: "مرحباً بك في JSON UI Studio",
+                welcomeDesc: "المحرر البصري الاحترافي لتصميم واجهات الويب وقوالب واجهات ماينكرافت Bedrock.",
+                btnGoProjects: "الانتقال إلى لوحة المشاريع",
+                panelTitle: "بدء مشروع جديد",
+                cardWebTitle: "واجهة ويب قياسية",
+                cardWebDesc: "تصميم عناصر ويب استجابة وتصدير هيكلية CSS/JSON نظيفة.",
+                cardMcTitle: "واجهة ماينكرافت Bedrock",
+                cardMcDesc: "إنشاء عناصر واجهة ماينكرافت مع التحكم بالإرتكازات والروابط والأحداث.",
+                cardPluginTitle: "متجر الإضافات (Plugins)",
+                cardPluginDesc: "استكشف إضافات المجتمع أو قم بربط إضافات JavaScript الخاصة بك.",
+                badgeSoon: "قريباً",
+                langLabel: "English"
+            }
         };
-        const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = data.config.project + ".json";
-        a.click();
-    }
 
-    function record() {
-        const s = { h: document.getElementById('canvas').innerHTML, o: document.getElementById('canvas').className };
-        if (step < history.length - 1) history = history.slice(0, step + 1);
-        history.push(JSON.stringify(s));
-        step++; updateLiveCode();
-    }
+        function scrollToProjects() {
+            document.getElementById('projects-panel').scrollIntoView({ behavior: 'smooth' });
+        }
 
-    function undo() { if(step > 0) { step--; restore(JSON.parse(history[step])); } }
-    function redo() { if(step < history.length - 1) { step++; restore(JSON.parse(history[step])); } }
-    function restore(s) {
-        const c = document.getElementById('canvas');
-        c.innerHTML = s.h; c.className = s.o;
-        c.querySelectorAll('.element').forEach(el => el.onmousedown = (e) => { e.stopPropagation(); pick(el); });
-    }
-    function setOrient(m) { document.getElementById('canvas').className = m; record(); }
-    function handleImg(e) {
-        const r = new FileReader();
-        r.onload = () => add('image', {content: r.result});
-        r.readAsDataURL(e.target.files[0]);
-    }
-    function removeEl() { if(selected) { selected.remove(); selected = null; document.getElementById('editor').style.display='none'; document.getElementById('no-sel').style.display='block'; record(); } }
-    function updateLiveCode() {
-        document.getElementById('code-view').innerText = `Tool: JSON UI Studio\nProject: ${document.getElementById('projName').value}\nElements: ${document.querySelectorAll('.element').length}`;
-    }
-    record();
-</script>
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            const htmlTag = document.getElementById('appHtml');
+            
+            htmlTag.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            htmlTag.lang = currentLang;
+
+            const langData = i18n[currentLang];
+            for (let key in langData) {
+                const el = document.getElementById(key);
+                if (el) el.innerText = langData[key];
+            }
+        }
+
+        function openEditor(type) {
+            window.location.href = `editor.html?type=${type}`;
+        }
+    </script>
 </body>
 </html>
